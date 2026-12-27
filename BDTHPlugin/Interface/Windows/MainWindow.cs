@@ -23,6 +23,10 @@ namespace BDTHPlugin.Interface.Windows
 
     public bool Reset;
 
+    // The window and its two side-by-side panels overlap in two layers.
+    // Their combined transmittance is the product of the layer transmittances.
+    private static float LayerOpacity => 1f - MathF.Sqrt(1f - Configuration.BackgroundOpacity);
+
     public override void PreDraw()
     {
       var unit = ImGui.GetFontSize();
@@ -32,6 +36,8 @@ namespace BDTHPlugin.Interface.Windows
         MaximumSize = new Vector2(float.MaxValue)
       };
       ImGui.SetNextWindowSize(new Vector2(45, 28) * unit, ImGuiCond.FirstUseEver);
+      if (Configuration.BackgroundTransparency > 0)
+        ImGui.SetNextWindowBgAlpha(LayerOpacity);
       if (!Reset)
         return;
       Reset = false;
@@ -45,14 +51,15 @@ namespace BDTHPlugin.Interface.Windows
     [
       "회전 모드에서 가구를 선택한 뒤 위치와 각도를 조절하세요.",
       "실내 가구를 검색하고 원하는 항목을 눌러 선택하세요.",
-      "하우징 메뉴와 함께 표시할 창을 선택하세요."
+      "배경 투명도와 하우징 메뉴에 함께 표시할 창을 설정하세요."
     ];
 
     public override unsafe void Draw()
     {
       var unit = ImGui.GetFontSize();
       var accent = new Vector4(.56f, .91f, .58f, 1);
-      ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4(.065f, .09f, .07f, .98f));
+      var panelAlpha = Configuration.BackgroundTransparency > 0 ? LayerOpacity : .98f;
+      ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4(.065f, .09f, .07f, panelAlpha));
       ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4(.14f, .18f, .15f, 1));
       ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(.19f, .32f, .20f, 1));
       ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(.26f, .45f, .28f, 1));
@@ -200,6 +207,15 @@ namespace BDTHPlugin.Interface.Windows
 
     private static unsafe void DrawSettings()
     {
+      var transparency = Configuration.BackgroundTransparency;
+      if (ImGui.SliderInt("UI 배경 투명도", ref transparency, 0, 100, "%d%%"))
+        Configuration.BackgroundTransparency = Math.Clamp(transparency, 0, 100);
+      // Releasing the slider can happen one frame after its last value change.
+      if (ImGui.IsItemDeactivatedAfterEdit())
+        Configuration.Save();
+      DrawTooltip("0%는 기본 배경, 100%는 완전 투명입니다. 글자와 버튼은 그대로 보입니다.");
+      ImGui.Separator();
+
       var dummyHousingGoods = AtkManager.HousingGoods != null && AtkManager.HousingGoods.IsVisible;
       var dummyInventory = AtkManager.InventoryVisible;
 

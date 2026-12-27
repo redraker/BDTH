@@ -12,6 +12,9 @@ namespace BDTHPlugin
     public float Drag { get; set; } = 0.05f;
     public bool SortByDistance { get; set; } = false;
     public bool AutoVisible { get; set; } = true;
+    public int BackgroundTransparency { get; set; } = 0;
+
+    internal float BackgroundOpacity => 1f - Math.Clamp(BackgroundTransparency, 0, 100) / 100f;
     public bool PlaceAnywhere { get; set; } = false;
     public bool DisplayFurnishingList { get; set; } = true;
     public bool DisplayInventory { get; set; } = true;

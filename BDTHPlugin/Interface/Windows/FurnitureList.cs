@@ -21,6 +21,8 @@ namespace BDTHPlugin.Interface.Windows
       // Only allows furnishing list when the housing window is open.
       // Disallows the ability to open furnishing list outdoors.
       IsOpen &= Memory.IsHousingOpen() && !Plugin.IsOutdoors();
+      if (IsOpen && Configuration.BackgroundTransparency > 0)
+        ImGui.SetNextWindowBgAlpha(Configuration.BackgroundOpacity);
     }
 
     private static void DrawDistance(float distance)
@@ -93,6 +95,8 @@ namespace BDTHPlugin.Interface.Windows
       ImGui.Separator();
       ImGui.PopStyleVar();
 
+      // Inherit the existing background without another opaque layer.
+      ImGui.SetNextWindowBgAlpha(0f);
       ImGui.BeginChild("FurnishingList");
       try
       {
