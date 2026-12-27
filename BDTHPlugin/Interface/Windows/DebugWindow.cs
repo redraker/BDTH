@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Windowing;
+using Dalamud.Interface.Windowing;
 
 using Dalamud.Bindings.ImGui;
 
@@ -8,36 +8,36 @@ namespace BDTHPlugin.Interface.Windows
   {
     private static PluginMemory Memory => Plugin.GetMemory();
 
-    public DebugWindow() : base("BDTH Debug")
+    public DebugWindow() : base("BDTH 진단")
     {
 
     }
 
     public unsafe override void Draw()
     {
-      ImGui.Text($"Gamepad Mode: {PluginMemory.GamepadMode}");
-      ImGui.Text($"CanEditItem: {Memory.CanEditItem()}");
-      ImGui.Text($"IsHousingOpen: {Memory.IsHousingOpen()}");
+      ImGui.Text($"게임패드 모드: {PluginMemory.GamepadMode}");
+      ImGui.Text($"가구 편집 가능: {Memory.CanEditItem()}");
+      ImGui.Text($"하우징 메뉴 열림: {Memory.IsHousingOpen()}");
       ImGui.Separator();
-      ImGui.Text($"LayoutWorld: {(ulong)Memory.Layout:X}");
-      ImGui.Text($"Housing Structure: {(ulong)Memory.HousingStructure:X}");
-      ImGui.Text($"Mode: {Memory.HousingStructure->Mode}");
-      ImGui.Text($"State: {Memory.HousingStructure->State}");
-      ImGui.Text($"State2: {Memory.HousingStructure->State2}");
-      ImGui.Text($"Active: {(ulong)Memory.HousingStructure->ActiveItem:X}");
-      ImGui.Text($"Hover: {(ulong)Memory.HousingStructure->HoverItem:X}");
-      ImGui.Text($"Rotating: {Memory.HousingStructure->Rotating}");
+      ImGui.Text($"배치 월드: {(ulong)Memory.Layout:X}");
+      ImGui.Text($"하우징 구조체: {(ulong)Memory.HousingStructure:X}");
+      ImGui.Text($"모드: {Memory.HousingStructure->Mode}");
+      ImGui.Text($"상태: {Memory.HousingStructure->State}");
+      ImGui.Text($"상태 2: {Memory.HousingStructure->State2}");
+      ImGui.Text($"선택한 가구: {(ulong)Memory.HousingStructure->ActiveItem:X}");
+      ImGui.Text($"커서 아래 가구: {(ulong)Memory.HousingStructure->HoverItem:X}");
+      ImGui.Text($"회전 중: {Memory.HousingStructure->Rotating}");
       ImGui.Separator();
-      ImGui.Text($"Housing Module: {(ulong)Memory.HousingModule:X}");
-      ImGui.Text($"Current Territory: {(ulong)Memory.HousingModule->CurrentTerritory:X}");
-      ImGui.Text($"Outdoor Territory: {(ulong)Memory.HousingModule->OutdoorTerritory:X}");
-      ImGui.Text($"Indoor Territory: {(ulong)Memory.HousingModule->IndoorTerritory:X}");
+      ImGui.Text($"하우징 모듈: {(ulong)Memory.HousingModule:X}");
+      ImGui.Text($"현재 구역: {(ulong)Memory.HousingModule->CurrentTerritory:X}");
+      ImGui.Text($"실외 구역: {(ulong)Memory.HousingModule->OutdoorTerritory:X}");
+      ImGui.Text($"실내 구역: {(ulong)Memory.HousingModule->IndoorTerritory:X}");
       var active = Memory.HousingStructure->ActiveItem;
       if (active != null)
       {
         ImGui.Separator();
         var pos = Memory.HousingStructure->ActiveItem->Transform.Translation;
-        ImGui.Text($"Position: {pos.X}, {pos.Y}, {pos.Z}");
+        ImGui.Text($"위치: {pos.X}, {pos.Y}, {pos.Z}");
       }
     }
   }

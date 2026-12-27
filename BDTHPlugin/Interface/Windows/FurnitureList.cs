@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Numerics;
 
 using Dalamud.Interface.Windowing;
@@ -8,7 +8,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.Object;
 
 namespace BDTHPlugin.Interface.Windows
 {
-  public class FurnitureList() : Window("Furnishing List")
+  public class FurnitureList() : Window("가구 목록##BDTHList")
   {
     private static PluginMemory Memory => Plugin.GetMemory();
     private static Configuration Configuration => Plugin.GetConfiguration();
@@ -26,9 +26,9 @@ namespace BDTHPlugin.Interface.Windows
     private static void DrawDistance(float distance)
     {
       ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(.5f, .5f, .5f, 1));
-  
+
       var distanceString = distance.ToString("F2");
-              
+
       var strWidth = ImGui.CalcTextSize(distanceString).X;
       var containerWidth = ImGui.GetContentRegionAvail().X;
 
@@ -62,16 +62,28 @@ namespace BDTHPlugin.Interface.Windows
     public override unsafe void Draw()
     {
       var fontScale = ImGui.GetIO().FontGlobalScale;
-      var hasActiveItem = Memory.HousingStructure->ActiveItem != null;
 
       SizeConstraints = new WindowSizeConstraints
       {
-        MinimumSize = new Vector2(120 * fontScale, 100 * fontScale),
+        MinimumSize = new Vector2(275 * fontScale, 100 * fontScale),
         MaximumSize = new Vector2(400 * fontScale, 1000 * fontScale)
       };
 
+      DrawContents();
+    }
+
+    private string _search = "";
+
+    internal unsafe void DrawContents()
+    {
+      if (!Memory.IsHousingOpen() || Plugin.IsOutdoors())
+        return;
+      var fontScale = ImGui.GetIO().FontGlobalScale;
+      var hasActiveItem = Memory.HousingStructure->ActiveItem != null;
+      ImGui.SetNextItemWidth(-1);
+      ImGui.InputTextWithHint("##search", "가구 이름 검색", ref _search, 128);
       var sortByDistance = Configuration.SortByDistance;
-      if (ImGui.Checkbox("Sort by distance", ref sortByDistance))
+      if (ImGui.Checkbox("거리순 정렬", ref sortByDistance))
       {
         Configuration.SortByDistance = sortByDistance;
         Configuration.Save();
@@ -82,19 +94,26 @@ namespace BDTHPlugin.Interface.Windows
       ImGui.PopStyleVar();
 
       ImGui.BeginChild("FurnishingList");
+      try
+      {
+        var player = Plugin.ObjectTable.LocalPlayer;
+        if (player == null || !ImGui.BeginTable("FurnishingListItems", 3, ImGuiTableFlags.RowBg))
+          return;
+        try
+        {
+          ImGui.TableSetupColumn("아이콘", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 3.5f);
+          ImGui.TableSetupColumn("가구 이름", ImGuiTableColumnFlags.WidthStretch, 0f);
+          ImGui.TableSetupColumn("거리", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 4);
+          ImGui.TableHeadersRow();
+          DrawRows(player.Position, sortByDistance, hasActiveItem, fontScale);
+        }
+        finally { ImGui.EndTable(); }
+      }
+      finally { ImGui.EndChild(); }
+    }
 
-      if (Plugin.ObjectTable.LocalPlayer == null)
-        return;
-
-      var playerPos = Plugin.ObjectTable.LocalPlayer.Position;
-
-      if (!ImGui.BeginTable("FurnishingListItems", 3))
-        return;
-
-      ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, 0f);
-      ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch, 0f);
-      ImGui.TableSetupColumn("Distance", ImGuiTableColumnFlags.WidthFixed, 0f);
-      ImGui.TableHeadersRow();
+    private unsafe void DrawRows(Vector3 playerPos, bool sortByDistance, bool hasActiveItem, float fontScale)
+    {
 
       try
       {
@@ -104,47 +123,39 @@ namespace BDTHPlugin.Interface.Windows
         for (var i = 0; i < items.Count; i++)
         {
           var item = items[i];
+          var (name, icon) = GetHousingItem(item);
+          if (name.Length == 0 || icon == 0 || !name.Contains(_search, StringComparison.OrdinalIgnoreCase))
+            continue;
 
           ImGui.TableNextRow(ImGuiTableRowFlags.None, 28 * fontScale);
-          ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(4f, 4f));
           ImGui.TableNextColumn();
           ImGui.AlignTextToFramePadding();
 
-          var (name, icon) = GetHousingItem(items[i]);
-          
-          // Skip item if we can't find a name or item icon.
-          if (name == string.Empty || icon == 0)
-            continue;
-          
           // The currently selected item.
           var thisActive = hasActiveItem && item.SharedGroupLayoutInstance == Memory.HousingStructure->ActiveItem;
-          
-          ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(2f, 4f));
+
           if (ImGui.Selectable($"##Item{i}", thisActive, ImGuiSelectableFlags.SpanAllColumns, new(0, 20 * fontScale)))
             Memory.SelectItem((IntPtr)Memory.HousingStructure, (IntPtr)item.SharedGroupLayoutInstance);
-          ImGui.PopStyleVar();
-          
+
           if (thisActive)
             ImGui.SetItemDefaultFocus();
-          
+
           // Scroll if the active item has changed from last time.
           if (thisActive && _lastActiveItem != (ulong)Memory.HousingStructure->ActiveItem)
             ImGui.SetScrollHereY();
 
           var distance = Util.DistanceFromPlayer(item, playerPos);
-          
+
           ImGui.SameLine();
           Plugin.DrawIcon(icon, new Vector2(24 * fontScale, 24 * fontScale));
-          
+
           ImGui.TableNextColumn();
           ImGui.Text(name);
 
           ImGui.TableNextColumn();
           DrawDistance(distance);
-
-          ImGui.PopStyleVar();
         }
-          
+
         if (_renderCount >= 10)
           _lastActiveItem = (ulong)Memory.HousingStructure->ActiveItem;
         if (_renderCount != 10)
@@ -153,11 +164,6 @@ namespace BDTHPlugin.Interface.Windows
       catch (Exception ex)
       {
         Plugin.Log.Error(ex, ex.Source ?? "No source found");
-      }
-      finally
-      {
-        ImGui.EndTable();
-        ImGui.EndChild();
       }
     }
   }

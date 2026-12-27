@@ -147,12 +147,12 @@ namespace BDTHPlugin
     {
       // Ensure that we're hooked and have the housing structure address.
       if (HousingStructure == null)
-        throw new PluginException("Housing structure is invalid!");
+        throw new PluginException("하우징 정보를 확인할 수 없습니다.");
 
       // Ensure active item pointer isn't null.
       var item = HousingStructure->ActiveItem;
       if (item == null)
-        throw new PluginException("No valid item selected!");
+        throw new PluginException("편집할 가구를 선택해 주세요.");
 
       // Return the position vector.
       return item->Transform.Translation;
@@ -166,12 +166,12 @@ namespace BDTHPlugin
     {
       // Ensure that we're hooked and have the housing structure address.
       if (HousingStructure == null)
-        throw new PluginException("Housing structure is invalid!");
+        throw new PluginException("하우징 정보를 확인할 수 없습니다.");
 
       // Ensure active item pointer isn't null.
       var item = HousingStructure->ActiveItem;
       if (item == null)
-        throw new PluginException("No valid item selected!");
+        throw new PluginException("편집할 가구를 선택해 주세요.");
 
       // Return the rotation radian.
       return Util.FromQ(item->Transform.Rotation);

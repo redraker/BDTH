@@ -57,7 +57,7 @@ namespace BDTHPlugin
 
       CommandManager.AddHandler(commandName, new CommandInfo(OnCommand)
       {
-        HelpMessage = "Opens the controls for Burning Down the House plugin."
+        HelpMessage = "BDTH 가구 배치 창을 엽니다. list는 가구 목록, debug는 진단, reset은 창 위치 초기화입니다."
       });
 
       // Set the ImGui context 
@@ -157,7 +157,7 @@ namespace BDTHPlugin
             // Only allow furnishing list when the housing window is open.
             if (!_memory.IsHousingOpen())
             {
-              Chat.PrintError("Cannot open furnishing list unless housing menu is open.");
+              Chat.PrintError("하우징 메뉴를 먼저 열어 주세요.");
               _ui.Furniture.IsOpen = false;
               return;
             }
@@ -165,7 +165,7 @@ namespace BDTHPlugin
             // Disallow the ability to open furnishing list outdoors.
             if (IsOutdoors())
             {
-              Chat.PrintError("Cannot open furnishing outdoors currently.");
+              Chat.PrintError("가구 목록은 실내에서만 열 수 있습니다.");
               _ui.Furniture.IsOpen = false;
               return;
             }

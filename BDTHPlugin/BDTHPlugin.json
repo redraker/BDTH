@@ -1,8 +1,8 @@
 {
   "Author": "LeonBlade",
   "Name": "Burning Down the House",
-  "Description": "Move around housing items with coordinates and allows you to place anywhere.",
-  "Punchline": "House decorating made easy!",
+  "Description": "좌표와 회전 각도를 조절하고 가구를 자유롭게 배치할 수 있습니다.",
+  "Punchline": "간편한 하우징 가구 배치 도구",
   "InternalName": "BDTHPlugin",
   "AssemblyVersion": "1.7.4.2",
   "RepoUrl": "https://github.com/LeonBlade/BDTHPlugin",

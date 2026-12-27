@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
@@ -42,15 +42,15 @@ namespace BDTHPlugin.Interface.Components
 
       ImGui.BeginGroup();
       {
-        ImGui.PushItemWidth(73f);
+        ImGui.PushItemWidth(4.5f * ImGui.GetFontSize());
         {
           DrawDragCoord("##bdth-xdrag", ref Memory.Position.X);
           DrawDragCoord("##bdth-ydrag", ref Memory.Position.Y);
           DrawDragCoord("##bdth-zdrag", ref Memory.Position.Z);
-          ImGui.Text("position");
+          ImGui.Text("위치");
 
           DrawDragRotate("##bdth-rydrag", ref Memory.Rotation.Y);
-          ImGui.Text("rotation");
+          ImGui.Text("회전");
         }
         ImGui.PopItemWidth();
       }
@@ -59,8 +59,8 @@ namespace BDTHPlugin.Interface.Components
       if (ImGui.IsItemHovered())
       {
         ImGui.BeginTooltip();
-        ImGui.Text("Click and drag each to move the selected item.");
-        ImGui.Text("Change the drag option below to influence how much it moves as you drag.");
+        ImGui.Text("숫자를 좌우로 드래그해 위치와 각도를 조절하세요.");
+        ImGui.Text("아래에서 조절 간격을 변경할 수 있습니다.");
         ImGui.EndTooltip();
       }
 
@@ -73,7 +73,7 @@ namespace BDTHPlugin.Interface.Components
           copyRotation = Memory.Rotation.Y;
         }
         if (ImGui.IsItemHovered())
-          ImGui.SetTooltip("Copy Position & Rotation");
+          ImGui.SetTooltip("위치와 각도 복사");
 
         ImGui.BeginDisabled(copyPosition == null || copyRotation == null);
         {
@@ -83,17 +83,17 @@ namespace BDTHPlugin.Interface.Components
             Memory.WriteRotation(Memory.Rotation with { Y = copyRotation.Value });
           }
           if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Paste Position & Rotation");
+            ImGui.SetTooltip("위치와 각도 붙여넣기");
         }
         ImGui.EndDisabled();
       }
 
       ImGui.EndGroup();
 
-      DrawInputCoord("x coord##bdth-x", ref Memory.Position.X, ref lockX, RED);
-      DrawInputCoord("y coord##bdth-y", ref Memory.Position.Y, ref lockY, GREEN);
-      DrawInputCoord("z coord##bdth-z", ref Memory.Position.Z, ref lockZ, BLUE);
-      DrawInputRotate("ry degree##bdth-ry", ref Memory.Rotation.Y);
+      DrawInputCoord("x 좌표##bdth-x", ref Memory.Position.X, ref lockX, RED);
+      DrawInputCoord("y 좌표##bdth-y", ref Memory.Position.Y, ref lockY, GREEN);
+      DrawInputCoord("z 좌표##bdth-z", ref Memory.Position.Z, ref lockZ, BLUE);
+      DrawInputRotate("Y축 각도(°)##bdth-ry", ref Memory.Rotation.Y);
     }
 
     private void HandleScrollInput(ref float f)
@@ -163,6 +163,8 @@ namespace BDTHPlugin.Interface.Components
       DrawInputCoord(name, ref f);
       if (ImGuiComponents.IconButton((int)ImGui.GetID(name), locked == null ? FontAwesomeIcon.Unlock : FontAwesomeIcon.Lock))
         locked = locked == null ? f : null;
+      if (ImGui.IsItemHovered())
+        ImGui.SetTooltip(locked == null ? "좌표 고정" : "고정 해제");
       DrawCircle(color);
     }
   }
