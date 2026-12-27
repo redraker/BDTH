@@ -11,7 +11,7 @@ using BDTHPlugin.Interface.Components;
 
 namespace BDTHPlugin.Interface.Windows
 {
-  public class MainWindow(Gizmo gizmo) : Window("BDTH  |  하우징 도구##BDTH",
+  public class MainWindow(Gizmo gizmo) : Window($"BDTH  |  하우징 도구   v{typeof(Plugin).Assembly.GetName().Version}###BDTH-Slim",
     ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
   {
     private static PluginMemory Memory => Plugin.GetMemory();
@@ -23,25 +23,37 @@ namespace BDTHPlugin.Interface.Windows
 
     public bool Reset;
 
-    // The window and its two side-by-side panels overlap in two layers.
-    // Their combined transmittance is the product of the layer transmittances.
-    private static float LayerOpacity => 1f - MathF.Sqrt(1f - Configuration.BackgroundOpacity);
-
     public override void PreDraw()
     {
       var unit = ImGui.GetFontSize();
       SizeConstraints = new WindowSizeConstraints
       {
-        MinimumSize = new Vector2(39, 24) * unit,
+        MinimumSize = new Vector2(29, 18) * unit,
         MaximumSize = new Vector2(float.MaxValue)
       };
-      ImGui.SetNextWindowSize(new Vector2(45, 28) * unit, ImGuiCond.FirstUseEver);
-      if (Configuration.BackgroundTransparency > 0)
-        ImGui.SetNextWindowBgAlpha(LayerOpacity);
-      if (!Reset)
-        return;
-      Reset = false;
-      ImGui.SetNextWindowPos(new Vector2(69, 69), ImGuiCond.Always);
+      ImGui.SetNextWindowSize(new Vector2(34, 27) * unit, ImGuiCond.FirstUseEver);
+      if (Reset)
+      {
+        Reset = false;
+        ImGui.SetNextWindowPos(new Vector2(69, 69), ImGuiCond.Always);
+      }
+
+      // Only the outer window paints the background, so opacity applies once.
+      ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(.065f, .09f, .07f, Configuration.BackgroundOpacity));
+      ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(.21f, .29f, .23f, 1));
+      ImGui.PushStyleColor(ImGuiCol.TitleBg, new Vector4(.10f, .14f, .11f, 1));
+      ImGui.PushStyleColor(ImGuiCol.TitleBgActive, new Vector4(.13f, .18f, .15f, 1));
+      ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(.34f, .26f) * unit);
+      ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1f);
+      ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, unit * .4f);
+      ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(.45f, .22f) * unit);
+      ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(.38f, .3f) * unit);
+    }
+
+    public override void PostDraw()
+    {
+      ImGui.PopStyleVar(5);
+      ImGui.PopStyleColor(4);
     }
 
     private readonly FurnitureList _list = new();
@@ -58,47 +70,23 @@ namespace BDTHPlugin.Interface.Windows
     {
       var unit = ImGui.GetFontSize();
       var accent = new Vector4(.56f, .91f, .58f, 1);
-      var panelAlpha = Configuration.BackgroundTransparency > 0 ? LayerOpacity : .98f;
-      ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4(.065f, .09f, .07f, panelAlpha));
+      ImGui.PushStyleColor(ImGuiCol.ChildBg, Vector4.Zero);
+      ImGui.PushStyleColor(ImGuiCol.Separator, new Vector4(.18f, .23f, .19f, 1));
       ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4(.14f, .18f, .15f, 1));
       ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(.19f, .32f, .20f, 1));
       ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(.26f, .45f, .28f, 1));
       ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(.22f, .39f, .24f, 1));
       ImGui.PushStyleColor(ImGuiCol.Header, new Vector4(.20f, .35f, .21f, 1));
       ImGui.PushStyleColor(ImGuiCol.CheckMark, accent);
-      ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, unit * .55f);
-      ImGui.PushStyleVar(ImGuiStyleVar.ChildRounding, unit * .6f);
+      ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, unit * .34f);
       try
       {
-        ImGui.BeginChild("##navigation", new Vector2(9 * unit, 0));
+        DrawTabs(unit, accent);
+        var visible = ImGui.BeginChild("##page" + _page);
         try
         {
-          ImGui.Spacing();
-          ImGui.TextColored(accent, "  BDTH");
-          ImGui.TextDisabled($"  v{typeof(Plugin).Assembly.GetName().Version}");
-          ImGui.Spacing();
-          for (var i = 0; i < Titles.Length; i++)
-          {
-            if (i != 1)
-            {
-              ImGui.Separator();
-              ImGui.TextDisabled(i == 0 ? "  하우징" : "  환경 설정");
-            }
-            ImGui.PushStyleColor(ImGuiCol.Button, i == _page
-              ? new Vector4(.19f, .32f, .20f, 1) : Vector4.Zero);
-            if (ImGui.Button(Titles[i], new Vector2(-1, 2.2f * unit)))
-              _page = i;
-            ImGui.PopStyleColor();
-          }
-        }
-        finally { ImGui.EndChild(); }
-        ImGui.SameLine();
-        ImGui.BeginChild("##page" + _page);
-        try
-        {
-          ImGui.Indent(unit * .6f);
-          ImGui.Spacing();
-          ImGui.TextColored(accent, Titles[_page]);
+          if (!visible)
+            return;
           ImGui.TextWrapped(Hints[_page]);
           ImGui.Separator();
           if (_page == 0)
@@ -115,14 +103,37 @@ namespace BDTHPlugin.Interface.Windows
           }
           else
             DrawSettings();
-          ImGui.Unindent(unit * .6f);
         }
         finally { ImGui.EndChild(); }
       }
       finally
       {
-        ImGui.PopStyleVar(2);
-        ImGui.PopStyleColor(7);
+        ImGui.PopStyleVar();
+        ImGui.PopStyleColor(8);
+      }
+    }
+
+    private void DrawTabs(float unit, Vector4 accent)
+    {
+      // Equal widths keep the three tabs aligned as the window is resized.
+      var gap = unit * .14f;
+      var width = MathF.Floor((ImGui.GetContentRegionAvail().X - gap * (Titles.Length - 1)) / Titles.Length);
+      for (var i = 0; i < Titles.Length; ++i)
+      {
+        if (i > 0)
+          ImGui.SameLine(0, gap);
+        var selected = i == _page;
+        ImGui.PushStyleColor(ImGuiCol.Button, selected ? new Vector4(.15f, .25f, .18f, 1) : Vector4.Zero);
+        ImGui.PushStyleColor(ImGuiCol.Text, selected ? accent : new Vector4(.73f, .81f, .74f, 1));
+        if (ImGui.Button(Titles[i], new Vector2(width, 2f * unit)))
+          _page = i;
+        ImGui.PopStyleColor(2);
+
+        var min = ImGui.GetItemRectMin();
+        var max = ImGui.GetItemRectMax();
+        var color = selected ? accent : new Vector4(.24f, .32f, .26f, 1);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(min.X, max.Y - 1), new Vector2(max.X, max.Y - 1),
+          ImGui.GetColorU32(color), selected ? 2f : 1f);
       }
     }
 
@@ -185,7 +196,11 @@ namespace BDTHPlugin.Interface.Windows
         ImGuiComponents.HelpMarker("선택해도 인식되지 않으면 /bdth debug 결과를 디스코드에 제보해 주세요.");
       }
       else
-        _itemControls.Draw();
+      {
+        ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X * .47f);
+        try { _itemControls.Draw(); }
+        finally { ImGui.PopItemWidth(); }
+      }
 
       ImGui.Separator();
       DrawStep();
@@ -195,6 +210,7 @@ namespace BDTHPlugin.Interface.Windows
     {
       // Drag amount for the inputs.
       var drag = Configuration.Drag;
+      ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * .47f);
       if (ImGui.InputFloat("조절 간격", ref drag, 0.05f))
       {
         drag = Math.Min(Math.Max(0.001f, drag), 10f);
@@ -208,6 +224,7 @@ namespace BDTHPlugin.Interface.Windows
     private static unsafe void DrawSettings()
     {
       var transparency = Configuration.BackgroundTransparency;
+      ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * .55f);
       if (ImGui.SliderInt("UI 배경 투명도", ref transparency, 0, 100, "%d%%"))
         Configuration.BackgroundTransparency = Math.Clamp(transparency, 0, 100);
       // Releasing the slider can happen one frame after its last value change.

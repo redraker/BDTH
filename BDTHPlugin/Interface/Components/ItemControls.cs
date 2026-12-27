@@ -40,34 +40,18 @@ namespace BDTHPlugin.Interface.Components
         Memory.WritePosition(Memory.Position);
       }
 
-      ImGui.BeginGroup();
+      ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X * .18f);
+      try
       {
-        ImGui.PushItemWidth(4.5f * ImGui.GetFontSize());
-        {
-          DrawDragCoord("##bdth-xdrag", ref Memory.Position.X);
-          DrawDragCoord("##bdth-ydrag", ref Memory.Position.Y);
-          DrawDragCoord("##bdth-zdrag", ref Memory.Position.Z);
-          ImGui.Text("위치");
-
-          DrawDragRotate("##bdth-rydrag", ref Memory.Rotation.Y);
-          ImGui.Text("회전");
-        }
-        ImGui.PopItemWidth();
-      }
-      ImGui.EndGroup();
-
-      if (ImGui.IsItemHovered())
-      {
-        ImGui.BeginTooltip();
-        ImGui.Text("숫자를 좌우로 드래그해 위치와 각도를 조절하세요.");
-        ImGui.Text("아래에서 조절 간격을 변경할 수 있습니다.");
-        ImGui.EndTooltip();
-      }
-
-      ImGui.SameLine();
-      ImGui.BeginGroup();
-      {
-        if (ImGuiComponents.IconButton(FontAwesomeIcon.Copy))
+        ImGui.BeginGroup();
+        DrawDragCoord("##bdth-xdrag", ref Memory.Position.X);
+        DrawDragCoord("##bdth-ydrag", ref Memory.Position.Y);
+        DrawDragCoord("##bdth-zdrag", ref Memory.Position.Z);
+        ImGui.Text("위치");
+        ImGui.EndGroup();
+        DrawDragTooltip();
+        ImGui.SameLine();
+        if (ImGui.Button("복사"))
         {
           copyPosition = Memory.Position;
           copyRotation = Memory.Rotation.Y;
@@ -75,25 +59,34 @@ namespace BDTHPlugin.Interface.Components
         if (ImGui.IsItemHovered())
           ImGui.SetTooltip("위치와 각도 복사");
 
+        ImGui.BeginGroup();
+        DrawDragRotate("##bdth-rydrag", ref Memory.Rotation.Y);
+        ImGui.Text("회전");
+        ImGui.EndGroup();
+        DrawDragTooltip();
+        ImGui.SameLine();
         ImGui.BeginDisabled(copyPosition == null || copyRotation == null);
+        if (ImGui.Button("붙여넣기") && copyPosition != null && copyRotation != null)
         {
-          if (ImGuiComponents.IconButton(FontAwesomeIcon.Paste) && copyPosition != null && copyRotation != null)
-          {
-            Memory.WritePosition(copyPosition.Value);
-            Memory.WriteRotation(Memory.Rotation with { Y = copyRotation.Value });
-          }
-          if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("위치와 각도 붙여넣기");
+          Memory.WritePosition(copyPosition.Value);
+          Memory.WriteRotation(Memory.Rotation with { Y = copyRotation.Value });
         }
         ImGui.EndDisabled();
+        if (ImGui.IsItemHovered())
+          ImGui.SetTooltip("위치와 각도 붙여넣기");
       }
+      finally { ImGui.PopItemWidth(); }
 
-      ImGui.EndGroup();
-
-      DrawInputCoord("x 좌표##bdth-x", ref Memory.Position.X, ref lockX, RED);
-      DrawInputCoord("y 좌표##bdth-y", ref Memory.Position.Y, ref lockY, GREEN);
-      DrawInputCoord("z 좌표##bdth-z", ref Memory.Position.Z, ref lockZ, BLUE);
+      DrawInputCoord("X 좌표##bdth-x", ref Memory.Position.X, ref lockX, RED);
+      DrawInputCoord("Y 좌표##bdth-y", ref Memory.Position.Y, ref lockY, GREEN);
+      DrawInputCoord("Z 좌표##bdth-z", ref Memory.Position.Z, ref lockZ, BLUE);
       DrawInputRotate("Y축 각도(°)##bdth-ry", ref Memory.Rotation.Y);
+    }
+
+    private static void DrawDragTooltip()
+    {
+      if (ImGui.IsItemHovered())
+        ImGui.SetTooltip("숫자를 좌우로 드래그해 위치와 각도를 조절하세요.\n아래에서 조절 간격을 변경할 수 있습니다.");
     }
 
     private void HandleScrollInput(ref float f)
