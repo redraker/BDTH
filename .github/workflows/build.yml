@@ -6,6 +6,7 @@ on:
     branches: [main, ko-translation/sidebar-ui]
     tags:
       - '*'
+      - '!kr-*'
   pull_request:
     branches: [main]
 

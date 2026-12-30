@@ -1,11 +1,11 @@
 {
   "Author": "LeonBlade",
-  "Name": "Burning Down the House",
+  "Name": "Burning Down the House (KR)",
   "Description": "좌표와 회전 각도를 조절하고 가구를 자유롭게 배치할 수 있습니다.",
   "Punchline": "간편한 하우징 가구 배치 도구",
   "InternalName": "BDTHPlugin",
-  "AssemblyVersion": "1.7.4.2",
-  "RepoUrl": "https://github.com/LeonBlade/BDTHPlugin",
+  "AssemblyVersion": "1.7.4.3",
+  "RepoUrl": "https://github.com/redraker/BDTH",
   "ApplicableVersion": "any",
   "Tags": [
     "bdth",
@@ -17,5 +17,7 @@
     "LeonBlade"
   ],
   "DalamudApiLevel": 15,
-  "IconUrl": "https://github.com/LeonBlade/BDTHPlugin/raw/main/icon.png"
+  "IconUrl": "https://github.com/LeonBlade/BDTHPlugin/raw/main/icon.png",
+  "Changelog": "BDTH 한국어 인터페이스에 컴팩트 상단 탭, 창 여백 축소 및 배경 투명도 조절 기능을 추가했습니다.",
+  "AcceptsFeedback": false
 }
